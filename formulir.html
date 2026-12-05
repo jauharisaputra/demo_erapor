@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Formulir Data Sekolah | e-Rapor Kurikulum Merdeka</title>
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<style>
+:root{--navy:#14224b;--blue:#1d4ed8;--gold:#f5b301;--bg:#f3f5fa;--line:#d5dbe8;--muted:#5b6579}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,"Segoe UI",Arial,sans-serif;background:var(--bg);color:#1b2336;line-height:1.5}
+header{background:var(--navy);color:#fff;padding:28px 20px;border-bottom:5px solid var(--gold)}
+header .in,main{max-width:980px;margin:0 auto}
+header h1{margin:0 0 4px;font-size:24px}header p{margin:0;color:#c3cdea;font-size:14px}
+main{padding:20px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 4px;font-size:17px;color:var(--navy);display:flex;gap:10px;align-items:center}
+.card h2 span{background:var(--navy);color:#fff;border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;flex:none}
+.card>p.h{margin:0 0 14px;color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+label{display:block;font-size:12px;font-weight:600;color:#39445e;margin-bottom:3px}
+input[type=text],input[type=email],input[type=tel],input[type=number],input[type=date],select,textarea{width:100%;padding:9px 10px;border:1px solid #bcc5d8;border-radius:8px;font:inherit;font-size:14px;background:#fff}
+input:focus,select:focus,textarea:focus{outline:2px solid #93b4ff;border-color:var(--blue)}
+.req::after{content:" *";color:#c62828}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th{background:#eef1f8;text-align:left;padding:7px;border:1px solid var(--line);font-size:12px}
+td{padding:4px;border:1px solid var(--line)}td input,td select{padding:6px 7px;font-size:13px}
+.tw{overflow-x:auto}
+button{font:inherit;cursor:pointer;border-radius:8px;border:0;padding:9px 14px;font-weight:600;font-size:14px}
+.b1{background:var(--blue);color:#fff}.b1:hover{background:#1e40af}
+.b2{background:#fff;border:1px solid #9aa7c4;color:#27324d}.b2:hover{background:#eef1f8}
+.bx{background:#fde8e8;color:#b42318;padding:5px 9px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips label{display:flex;gap:6px;align-items:center;background:#f3f6ff;border:1px solid #cfd9f2;border-radius:20px;padding:5px 11px;font-weight:500;margin:0;cursor:pointer;font-size:13px}
+.note{background:#fff8e1;border:1px solid #f2d27a;border-radius:10px;padding:10px 12px;font-size:13px;margin-top:10px}
+.bar{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:12px 20px;display:flex;gap:10px;flex-wrap:wrap;justify-content:center;box-shadow:0 -4px 14px rgba(20,34,75,.08)}
+.hide{display:none}.small{font-size:12px;color:var(--muted)}
+#toast{position:fixed;top:16px;right:16px;background:#14224b;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:.3s;pointer-events:none}
+#toast.on{opacity:1}
+@media print{header,.bar,button,.noprint{display:none!important}body{background:#fff}.card{break-inside:avoid;border:1px solid #999}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<h1>Formulir Data Sekolah</h1>
+<p>Aplikasi e-Rapor Kurikulum Merdeka &middot; Isi sekali, kami siapkan aplikasi sesuai data sekolah Bapak/Ibu.</p>
+</div></header>
+<main>
+<div class="note noprint">Isi bagian yang diketahui saja; kolom bertanda <b style="color:#c62828">*</b> wajib. Isian tersimpan otomatis di browser ini, jadi boleh ditutup dan dilanjutkan nanti. Setelah selesai, klik <b>Unduh Excel</b> lalu kirim file itu ke pengembang.</div>
+
+<section class="card" style="margin-top:16px"><h2><span>1</span>Identitas Sekolah</h2><p class="h">Dipakai pada kop dan halaman identitas rapor.</p>
+<div class="grid">
+<div><label class="req">Jenjang</label><select data-k="jenjang" id="jenjang" onchange="ubahJenjang()"><option>SMP</option><option>SMK</option></select></div>
+<div><label class="req">Nama sekolah</label><input type="text" data-k="nama" placeholder="mis. SMP Negeri 1 Contoh"></div>
+<div><label>NPSN</label><input type="text" data-k="npsn" inputmode="numeric"></div>
+<div><label>NSS / NSM</label><input type="text" data-k="nss"></div>
+<div style="grid-column:1/-1"><label class="req">Alamat lengkap</label><input type="text" data-k="alamat" placeholder="Jalan, nomor, RT/RW"></div>
+<div><label>Kelurahan / Desa</label><input type="text" data-k="kelurahan"></div>
+<div><label>Kecamatan</label><input type="text" data-k="kecamatan"></div>
+<div><label class="req">Kabupaten / Kota</label><input type="text" data-k="kabupaten"></div>
+<div><label>Provinsi</label><input type="text" data-k="provinsi"></div>
+<div><label>Kode pos</label><input type="text" data-k="kodepos" inputmode="numeric"></div>
+<div><label>Telepon sekolah</label><input type="tel" data-k="telepon"></div>
+<div><label>Email sekolah</label><input type="email" data-k="email"></div>
+<div><label>Website</label><input type="text" data-k="website"></div>
+<div><label>Nama yayasan (jika ada)</label><input type="text" data-k="yayasan"></div>
+<div><label class="req">Nama Kepala Sekolah (lengkap dengan gelar)</label><input type="text" data-k="kepsek"></div>
+<div><label>NIP Kepala Sekolah</label><input type="text" data-k="nipkepsek" placeholder="Kosongkan bila tidak ada"></div>
+</div></section>
+
+<section class="card"><h2><span>2</span>Penanggung Jawab di Sekolah</h2><p class="h">Orang yang kami hubungi untuk data dan pelatihan.</p>
+<div class="grid">
+<div><label class="req">Nama</label><input type="text" data-k="pic_nama"></div>
+<div><label>Jabatan</label><input type="text" data-k="pic_jabatan" placeholder="mis. Waka Kurikulum / Operator"></div>
+<div><label class="req">Nomor WhatsApp</label><input type="tel" data-k="pic_wa"></div>
+<div><label>Email</label><input type="email" data-k="pic_email"></div>
+</div></section>
+
+<section class="card"><h2><span>3</span>Tahun Pelajaran &amp; Pembagian Rapor</h2><p class="h">&nbsp;</p>
+<div class="grid">
+<div><label class="req">Tahun pelajaran</label><input type="text" data-k="tahun" placeholder="2026/2027"></div>
+<div><label class="req">Semester</label><select data-k="semester"><option>Ganjil</option><option>Genap</option></select></div>
+<div><label>Tanggal pembagian rapor</label><input type="date" data-k="tglrapor"></div>
+<div><label>Kota/tempat penulisan tanggal rapor</label><input type="text" data-k="tempatrapor" placeholder="mis. Pemangkat"></div>
+</div></section>
+
+<section class="card"><h2><span>4</span>Kelas / Rombongan Belajar</h2><p class="h">Satu baris untuk satu kelas. Untuk SMK, isi juga program keahlian.</p>
+<div class="tw"><table id="t-kelas"><thead><tr><th>Nama kelas (mis. VII A / X TKJ)</th><th>Program keahlian (SMK)</th><th>Jumlah siswa</th><th>Wali kelas</th><th></th></tr></thead><tbody></tbody></table></div>
+<p style="margin:10px 0 0"><button class="b2" onclick="tambahBaris('kelas')">+ Tambah kelas</button> <span class="small" id="sum-kelas"></span></p></section>
+
+<section class="card"><h2><span>5</span>Mata Pelajaran</h2><p class="h">Centang mapel yang diajarkan. Mapel lain bisa ditambahkan di kolom bawah.</p>
+<div class="chips" id="mapel-chips"></div>
+<div style="margin-top:12px"><label>Mapel tambahan / nama muatan lokal (pisahkan dengan titik koma)</label><input type="text" data-k="mapel_lain" placeholder="mis. Bahasa Daerah; Tata Boga"></div></section>
+
+<section class="card"><h2><span>6</span>Guru &amp; Akun Pengguna</h2><p class="h">Setiap guru mendapat akun. Peran: <b>admin</b> (kepala sekolah/waka/operator), <b>walas</b> (wali kelas), <b>guru</b> (guru mapel).</p>
+<div class="tw"><table id="t-guru"><thead><tr><th>Nama lengkap + gelar</th><th>Peran</th><th>Mengampu (mapel / kelas)</th><th>No. WhatsApp (opsional)</th><th></th></tr></thead><tbody></tbody></table></div>
+<p style="margin:10px 0 0"><button class="b2" onclick="tambahBaris('guru')">+ Tambah guru</button> <button class="b2" onclick="tambahBaris('guru',5)">+ Tambah 5 baris</button> <span class="small" id="sum-guru"></span></p>
+<div class="note">Username dan sandi awal dibuatkan oleh pengembang. Setiap guru dapat mengganti sandinya sendiri setelah masuk.</div></section>
+
+<section class="card"><h2><span>7</span>Pengaturan Penilaian</h2><p class="h">Kosongkan bila ingin memakai standar aplikasi. Guru tetap bisa mengubahnya per mapel.</p>
+<div class="grid">
+<div><label>KKM / KKTP awal</label><input type="number" data-k="kkm" placeholder="75" min="0" max="100"></div>
+<div><label>Bobot formatif (%)</label><input type="number" data-k="bf" placeholder="20" min="0" max="100"></div>
+<div><label>Bobot sumatif lingkup materi (%)</label><input type="number" data-k="bs" placeholder="50" min="0" max="100"></div>
+<div><label>Bobot sumatif akhir semester (%)</label><input type="number" data-k="ba" placeholder="30" min="0" max="100"></div>
+<div><label>Jumlah TP per mapel</label><input type="number" data-k="jtp" placeholder="3" min="1" max="10"></div>
+<div><label>Jumlah penilaian formatif</label><input type="number" data-k="jf" placeholder="2" min="0" max="10"></div>
+</div></section>
+
+<section class="card"><h2><span>8</span>Berkas yang Perlu Dikirim</h2><p class="h">Kirim terpisah lewat WhatsApp atau email bersama file Excel formulir ini. Centang yang sudah disiapkan.</p>
+<div class="chips" id="berkas">
+<label><input type="checkbox" data-b="Data siswa (Excel, lihat Template Data Siswa)"> Data siswa (Excel)</label>
+<label><input type="checkbox" data-b="Logo sekolah (PNG/JPG)"> Logo sekolah</label>
+<label><input type="checkbox" data-b="Tanda tangan Kepala Sekolah (PNG latar putih/transparan)"> Tanda tangan Kepala Sekolah</label>
+<label><input type="checkbox" data-b="Cap/stempel sekolah (foto atau scan)"> Cap sekolah</label>
+<label><input type="checkbox" data-b="Tanda tangan wali kelas (opsional)"> Tanda tangan wali kelas</label>
+<label><input type="checkbox" data-b="Pas foto siswa (nama file = NIS)"> Pas foto siswa (nama file = NIS)</label>
+</div>
+<p class="small" style="margin-top:10px">Data siswa diisi pada <b>Template Data Siswa dan Guru (Excel)</b> yang tersedia di halaman yang sama. Foto siswa boleh menyusul.</p>
+<p style="margin:8px 0 0" class="noprint"><a href="Template-Data-Siswa-dan-Guru.xlsx" download><button class="b2" type="button">Unduh Template Data Siswa &amp; Guru</button></a></p></section>
+
+<section class="card"><h2><span>9</span>Persetujuan &amp; Catatan</h2>
+<div><label>Catatan atau permintaan khusus</label><textarea rows="3" data-k="catatan" placeholder="mis. format rapor khusus, jadwal pembagian rapor, kebutuhan pelatihan"></textarea></div>
+<label style="display:flex;gap:8px;align-items:flex-start;margin:14px 0 0;font-weight:500"><input type="checkbox" id="setuju" style="margin-top:3px"> Saya mewakili sekolah dan menyetujui data pada formulir ini dipakai hanya untuk menyiapkan aplikasi e-Rapor sekolah kami. Data siswa bersifat pribadi dan tidak dibagikan kepada pihak lain.</label>
+<div class="grid" style="margin-top:12px">
+<div><label class="req">Nama pengisi</label><input type="text" data-k="pengisi"></div>
+<div><label>Tanggal pengisian</label><input type="date" data-k="tglisi"></div>
+</div></section>
+</main>
+<div class="bar">
+<button class="b1" onclick="unduhExcel()">Unduh Excel</button>
+<button class="b2" onclick="unduhJson()">Unduh JSON</button>
+<button class="b2" onclick="kirimWa()" id="btn-wa">Kirim ringkasan via WhatsApp</button>
+<button class="b2" onclick="window.print()">Cetak / PDF</button>
+<button class="b2" onclick="hapusDraft()">Kosongkan formulir</button>
+</div>
+<div id="toast"></div>
+<script>
+// Nomor WhatsApp pengembang untuk tombol kirim (format 628xxxxxxxxxx). Kosongkan bila tidak dipakai.
+const NOMOR_WA_PENGEMBANG = "";
+const KEY = 'formulir_sekolah_erapor_v1';
+const MAPEL = {
+  SMP: ["Pendidikan Agama dan Budi Pekerti","Pendidikan Pancasila","Bahasa Indonesia","Matematika","Ilmu Pengetahuan Alam","Ilmu Pengetahuan Sosial","Bahasa Inggris","Pendidikan Jasmani, Olahraga, dan Kesehatan","Informatika","Seni, Budaya, dan Prakarya","Koding dan Kecerdasan Artifisial","Muatan Lokal","Bimbingan dan Konseling"],
+  SMK: ["Pendidikan Agama dan Budi Pekerti","Pendidikan Pancasila","Bahasa Indonesia","Pendidikan Jasmani, Olahraga, dan Kesehatan","Sejarah","Seni dan Budaya","Matematika","Bahasa Inggris","Informatika","Projek Ilmu Pengetahuan Alam dan Sosial","Dasar-Dasar Program Keahlian","Konsentrasi Keahlian","Kreativitas, Inovasi, dan Kewirausahaan","Praktik Kerja Lapangan","Muatan Lokal"]
+};
+const PERAN = ["guru","walas","admin"];
+let state = {f:{}, kelas:[], guru:[], mapel:[], berkas:[], setuju:false};
+
+function $(s,r=document){return r.querySelector(s)}
+function $$(s,r=document){return [...r.querySelectorAll(s)]}
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');setTimeout(()=>e.classList.remove('on'),2600)}
+function esc(v){return String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+
+function simpan(){
+  $$('[data-k]').forEach(e=>state.f[e.dataset.k]=e.value);
+  state.kelas=$$('#t-kelas tbody tr').map(tr=>$$('input',tr).map(i=>i.value));
+  state.guru=$$('#t-guru tbody tr').map(tr=>[...$$('input,select',tr)].map(i=>i.value));
+  state.mapel=$$('#mapel-chips input:checked').map(i=>i.value);
+  state.berkas=$$('#berkas input:checked').map(i=>i.dataset.b);
+  state.setuju=$('#setuju').checked;
+  try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}
+  const tot=state.kelas.reduce((a,r)=>a+(Number(r[2])||0),0);
+  $('#sum-kelas').textContent=state.kelas.length?`${state.kelas.length} kelas, ${tot} siswa`:'';
+  $('#sum-guru').textContent=state.guru.filter(r=>r[0]).length?`${state.guru.filter(r=>r[0]).length} guru`:'';
+}
+function tambahBaris(jenis,n=1,nilai){
+  for(let i=0;i<n;i++){
+    const tr=document.createElement('tr');
+    if(jenis==='kelas'){
+      const v=nilai||['','','',''];
+      tr.innerHTML=`<td><input type="text" value="${esc(v[0])}" placeholder="VII A"></td><td><input type="text" value="${esc(v[1])}" placeholder="mis. TKJ"></td><td><input type="number" min="0" value="${esc(v[2])}"></td><td><input type="text" value="${esc(v[3])}"></td><td><button class="bx" onclick="this.closest('tr').remove();simpan()">Hapus</button></td>`;
+      $('#t-kelas tbody').appendChild(tr);
+    }else{
+      const v=nilai||['','guru','',''];
+      tr.innerHTML=`<td><input type="text" value="${esc(v[0])}"></td><td><select>${PERAN.map(p=>`<option${v[1]===p?' selected':''}>${p}</option>`).join('')}</select></td><td><input type="text" value="${esc(v[2])}" placeholder="mis. Matematika VII A, VII B"></td><td><input type="tel" value="${esc(v[3])}"></td><td><button class="bx" onclick="this.closest('tr').remove();simpan()">Hapus</button></td>`;
+      $('#t-guru tbody').appendChild(tr);
+    }
+  }
+}
+function bangunMapel(){
+  const j=$('#jenjang').value, pilih=new Set(state.mapel.length?state.mapel:MAPEL[j]);
+  $('#mapel-chips').innerHTML=MAPEL[j].map(m=>`<label><input type="checkbox" value="${esc(m)}"${pilih.has(m)?' checked':''}> ${esc(m)}</label>`).join('');
+}
+function ubahJenjang(){state.mapel=[];bangunMapel();simpan()}
+function muat(){
+  try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)state=Object.assign(state,s)}catch(e){}
+  $$('[data-k]').forEach(e=>{if(state.f[e.dataset.k]!==undefined)e.value=state.f[e.dataset.k]});
+  (state.kelas.length?state.kelas:[['','','','']]).forEach(v=>tambahBaris('kelas',1,v));
+  (state.guru.length?state.guru:[['','admin','Kepala Sekolah',''],['','guru','',''],['','walas','','']]).forEach(v=>tambahBaris('guru',1,v));
+  bangunMapel();
+  $$('#berkas input').forEach(i=>i.checked=state.berkas.includes(i.dataset.b));
+  $('#setuju').checked=!!state.setuju;
+  if(!state.f.tglisi)$('[data-k=tglisi]').value=new Date().toISOString().slice(0,10);
+  if(!NOMOR_WA_PENGEMBANG)$('#btn-wa').classList.add('hide');
+  simpan();
+}
+document.addEventListener('input',simpan);document.addEventListener('change',simpan);
+
+const LABEL={jenjang:'Jenjang',nama:'Nama sekolah',npsn:'NPSN',nss:'NSS/NSM',alamat:'Alamat',kelurahan:'Kelurahan/Desa',kecamatan:'Kecamatan',kabupaten:'Kabupaten/Kota',provinsi:'Provinsi',kodepos:'Kode pos',telepon:'Telepon',email:'Email',website:'Website',yayasan:'Yayasan',kepsek:'Kepala Sekolah',nipkepsek:'NIP Kepala Sekolah',pic_nama:'PIC - Nama',pic_jabatan:'PIC - Jabatan',pic_wa:'PIC - WhatsApp',pic_email:'PIC - Email',tahun:'Tahun pelajaran',semester:'Semester',tglrapor:'Tanggal pembagian rapor',tempatrapor:'Tempat penulisan rapor',kkm:'KKM awal',bf:'Bobot formatif (%)',bs:'Bobot sumatif lingkup materi (%)',ba:'Bobot sumatif akhir (%)',jtp:'Jumlah TP per mapel',jf:'Jumlah formatif',mapel_lain:'Mapel tambahan',catatan:'Catatan',pengisi:'Nama pengisi',tglisi:'Tanggal pengisian'};
+function periksa(){
+  simpan();const k=[];
+  ['nama','alamat','kabupaten','kepsek','pic_nama','pic_wa','tahun','pengisi'].forEach(x=>{if(!String(state.f[x]||'').trim())k.push(LABEL[x])});
+  if(!state.kelas.some(r=>r[0].trim()))k.push('Minimal satu kelas');
+  if(!state.guru.some(r=>r[0].trim()))k.push('Minimal satu guru/akun');
+  if(!state.setuju)k.push('Persetujuan (bagian 9)');
+  return k;
+}
+function aoa(){
+  const f=state.f,rows=[['FORMULIR DATA SEKOLAH - e-RAPOR'],['Dibuat',new Date().toLocaleString('id-ID')],[],['Isian','Nilai']];
+  Object.keys(LABEL).forEach(k=>rows.push([LABEL[k],f[k]||'']));
+  rows.push(['Mapel dipilih',state.mapel.join('; ')],['Berkas disiapkan',state.berkas.join('; ')]);
+  return rows;
+}
+function unduhExcel(){
+  const k=periksa();
+  if(k.length&&!confirm('Belum lengkap:\n- '+k.join('\n- ')+'\n\nTetap unduh?'))return;
+  if(typeof XLSX==='undefined'){toast('Library Excel belum termuat. Memakai JSON.');return unduhJson(true)}
+  const wb=XLSX.utils.book_new();
+  const ws1=XLSX.utils.aoa_to_sheet(aoa());ws1['!cols']=[{wch:34},{wch:70}];XLSX.utils.book_append_sheet(wb,ws1,'Sekolah');
+  const ws2=XLSX.utils.aoa_to_sheet([['Nama kelas','Program keahlian','Jumlah siswa','Wali kelas'],...state.kelas.filter(r=>r[0].trim())]);ws2['!cols']=[{wch:18},{wch:24},{wch:14},{wch:32}];XLSX.utils.book_append_sheet(wb,ws2,'Kelas');
+  const ws3=XLSX.utils.aoa_to_sheet([['Nama lengkap + gelar','Peran','Mengampu','WhatsApp'],...state.guru.filter(r=>r[0].trim())]);ws3['!cols']=[{wch:36},{wch:10},{wch:44},{wch:18}];XLSX.utils.book_append_sheet(wb,ws3,'Guru');
+  const ws4=XLSX.utils.aoa_to_sheet([['Mata pelajaran'],...state.mapel.map(m=>[m]),...String(state.f.mapel_lain||'').split(';').map(x=>x.trim()).filter(Boolean).map(m=>[m+' (tambahan)'])]);ws4['!cols']=[{wch:60}];XLSX.utils.book_append_sheet(wb,ws4,'Mapel');
+  XLSX.writeFile(wb,'Formulir-Data-Sekolah-'+(state.f.nama||'sekolah').replace(/[^a-z0-9]+/gi,'_')+'.xlsx');
+  toast('File Excel diunduh. Kirim ke pengembang.');
+}
+function unduhJson(auto){
+  if(!auto){const k=periksa();if(k.length&&!confirm('Belum lengkap:\n- '+k.join('\n- ')+'\n\nTetap unduh?'))return}
+  const b=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='Formulir-Data-Sekolah-'+(state.f.nama||'sekolah').replace(/[^a-z0-9]+/gi,'_')+'.json';a.click();
+  toast('File diunduh.');
+}
+function kirimWa(){
+  simpan();const f=state.f;
+  const t=`Formulir Data Sekolah e-Rapor\nSekolah: ${f.nama||'-'} (${f.jenjang})\nKab/Kota: ${f.kabupaten||'-'}\nKepala Sekolah: ${f.kepsek||'-'}\nPIC: ${f.pic_nama||'-'} (${f.pic_wa||'-'})\nKelas: ${state.kelas.filter(r=>r[0]).length}, Guru: ${state.guru.filter(r=>r[0]).length}\nFile Excel formulir saya lampirkan terpisah.`;
+  window.open('https://wa.me/'+NOMOR_WA_PENGEMBANG+'?text='+encodeURIComponent(t),'_blank');
+}
+function hapusDraft(){if(confirm('Kosongkan seluruh isian formulir?')){localStorage.removeItem(KEY);location.reload()}}
+muat();
+</script>
+</body></html>
